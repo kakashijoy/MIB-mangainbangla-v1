@@ -180,7 +180,7 @@ const manga = [
   {
     title: "I have a secret",
     cover:"https://drive.google.com/file/d/1bfAnnUCtBLtJET2Fg1f7uu6NLGM89TY5/view?usp=drivesdk",
-    genre: "Romance",
+    genre: "Romance", "Drama", "Supernatural", "Slice of Life"
     genres: ["Romance", "Drama", "Supernatural", "Slice of Life"],
     status: "Ongoing",
     desc: "Five high school classmates hold secrets close to their hearts—hidden talents, unspoken feelings, and buried pain. As they collide with each other on the path to growing up, they might jostle some of those secrets free. From Yoru Sumino, acclaimed author of I Want to Eat Your Pancreas and I Had That Same Dream Again comes a gentle, intriguing tale about love, life, and the things we leave unsaid.",
@@ -297,9 +297,22 @@ let activeGenre="All";
 function render(){
  const q=search.value.trim().toLowerCase();
  const items=manga.map((m,i)=>({...m,index:i})).filter(m=>(activeGenre==="All"||m.genre===activeGenre)&&(`${m.title} ${m.genre} ${m.desc}`).toLowerCase().includes(q));
- grid.innerHTML=items.map(m=>`<article class="card" data-index="${m.index}" tabindex="0"><div class="cover"><b>${m.title}</b></div><div class="info"><h3>${m.title}</h3><div class="meta"><span class="tag">${m.genre}</span><span>${m.status}</span></div></div></article>`).join("");
- document.getElementById("count").textContent=`${items.length} titles`;
- document.getElementById("empty").style.display=items.length?"none":"block";
+ grid.innerHTML=items.map(m=>`
+ <article class="card" data-index="${m.index}" tabindex="0">
+  <div class="cover">
+   ${m.cover
+    ? `<img src="${driveImageUrl(m.cover)}" alt="${m.title} cover">`
+    : `<b>${m.title}</b>`}
+  </div>
+  <div class="info">
+   <h3>${m.title}</h3>
+   <div class="meta">
+    <span class="tag">${m.genre}</span>
+    <span>${m.status}</span>
+   </div>
+  </div>
+ </article>
+`).join("");
 }
 function openManga(index){
  const m=manga[index];document.getElementById("detailTitle").textContent=m.title;
