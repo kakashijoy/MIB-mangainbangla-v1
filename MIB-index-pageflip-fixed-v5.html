@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <meta content="#101014" name="theme-color"/>
+  <title>
+   MIB &mdash; Manga in Bangla
+  </title>
+  <style>
+   :root{--bg:#101014;--panel:#191920;--panel2:#22222b;--text:#f5f5f7;--muted:#a5a5b2;--accent:#f04452;--line:#30303a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+header{position:sticky;top:0;z-index:10;background:#101014ed;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+.nav{max-width:1180px;margin:auto;padding:12px 20px;display:flex;align-items:center;gap:18px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:white;min-width:180px}
+.brand img{width:54px;height:54px;object-fit:contain;border-radius:8px;background:#fff}
+.brand strong{font-size:19px;letter-spacing:.5px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:3px}
+nav{display:flex;gap:18px;margin-left:auto}nav a{color:#d7d7df;text-decoration:none;font-size:14px}nav a:hover{color:var(--accent)}
+.search{width:230px;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:11px 13px;color:white;outline:none}
+.search:focus{border-color:var(--accent)}
+main{max-width:1180px;margin:auto;padding:28px 20px 60px}
+.hero{min-height:260px;border:1px solid #37313a;border-radius:18px;padding:36px;display:flex;align-items:center;overflow:hidden;position:relative;background:radial-gradient(circle at 85% 30%,#69202d 0,#30202a 25%,#191920 60%,#15151b 100%)}
+.hero:after{content:"MIB";position:absolute;right:5%;font-size:clamp(100px,20vw,230px);font-weight:900;color:#ffffff0b;transform:rotate(-8deg);pointer-events:none}
+.hero-content{position:relative;z-index:1;max-width:600px}.eyebrow{color:#ff8790;text-transform:uppercase;letter-spacing:3px;font-size:11px;font-weight:bold}
+h1{font-size:clamp(32px,5vw,54px);line-height:1.05;margin:12px 0}.hero p{color:#d0cbd1;line-height:1.6;max-width:510px}
+.primary{display:inline-block;background:var(--accent);color:white;text-decoration:none;border:0;border-radius:8px;padding:12px 18px;font-weight:bold;cursor:pointer;margin-top:8px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:34px 0 16px}.section-head h2{font-size:22px;margin:0}.section-head span{color:var(--muted);font-size:13px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.filter{background:var(--panel);color:#ddd;border:1px solid var(--line);border-radius:20px;padding:8px 14px;cursor:pointer}.filter.active,.filter:hover{background:var(--accent);border-color:var(--accent);color:white}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;transition:.2s}.card:hover{transform:translateY(-4px);border-color:#6c3941}
+.cover{height:220px;display:flex;align-items:end;padding:14px;position:relative;overflow:hidden;background:linear-gradient(145deg,#75333b,#211b2d 65%,#111)}
+.cover:before{content:"";position:absolute;width:180px;height:180px;border:2px solid #ffffff38;border-radius:50%;top:-60px;right:-50px;box-shadow:0 0 0 18px #ffffff0b,0 0 0 38px #ffffff08}
+.cover b{font-size:24px;line-height:1.05;text-shadow:0 2px 8px #000;position:relative;z-index:1}
+.card:nth-child(3n+2) .cover{background:linear-gradient(145deg,#285c67,#22233c 65%,#111)}
+.card:nth-child(3n) .cover{background:linear-gradient(145deg,#72562a,#392334 65%,#111)}
+.card:nth-child(4n) .cover{background:linear-gradient(145deg,#435b37,#27263c 65%,#111)}
+.info{padding:12px}.info h3{font-size:15px;margin:0 0 7px}.meta{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:5px}.tag{color:#ff929a}
+.empty{display:none;color:var(--muted);padding:25px;text-align:center;background:var(--panel);border-radius:10px}
+footer{border-top:1px solid var(--line);padding:25px 20px;text-align:center;color:var(--muted);font-size:13px}
+.modal{display:none;position:fixed;inset:0;background:#000c;z-index:30;padding:20px;overflow:auto;align-items:center;justify-content:center}.modal.show{display:flex}
+.dialog{background:var(--panel);border:1px solid var(--line);border-radius:15px;width:min(600px,100%);padding:24px;position:relative}
+.close{position:absolute;right:15px;top:12px;background:transparent;border:0;color:white;font-size:25px;cursor:pointer}
+.dialog h2{margin:4px 35px 8px 0}.dialog p{color:var(--muted);line-height:1.5}.chapter-list{display:grid;gap:8px;margin-top:18px}.chapter{display:flex;justify-content:space-between;align-items:center;background:var(--panel2);padding:13px;border-radius:8px;color:white;text-decoration:none}.chapter:hover{background:#39303a}
+.reader{display:none;position:fixed;inset:0;background:#09090c;z-index:40;overflow:auto;text-align:center;padding:14px}.reader.show{display:block}.reader button{background:var(--accent);color:white;border:0;border-radius:7px;padding:10px 15px;cursor:pointer}.reader p{color:var(--muted)}.reader-top{max-width:900px;margin:0 auto 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;background:#09090cf2;padding:8px 0;z-index:2}.reader-top h2{font-size:16px;margin:0;flex:1}.reader-pages{max-width:900px;margin:0 auto}.reader-pages img{display:block;width:100%;height:auto;margin:0 auto 3px}.reader-note{max-width:700px;margin:30px auto;padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--muted);line-height:1.6}.reader-pages img.page-error{display:none}@media(max-width:620px){.reader{padding:8px}.reader-top h2{font-size:13px}}
+@media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.search{width:180px}}
+@media(max-width:620px){.nav{flex-wrap:wrap;padding:10px 14px}.brand{min-width:0}.brand img{width:44px;height:44px}nav{order:3;width:100%;margin:0;justify-content:space-around}.search{margin-left:auto;width:min(45%,190px)}main{padding:18px 14px 45px}.hero{padding:25px 20px;min-height:250px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cover{height:190px}.section-head h2{font-size:19px}}
+
+/* Book reader and reader controls */
+.reader-top{transition:background .2s}
+.reader-actions{display:flex;gap:7px;align-items:center}
+.reader-actions button,.book-nav button{white-space:nowrap}
+.reader-pages{padding-bottom:24px}
+.book-reader{display:none;width:100%;max-width:1100px;margin:0 auto}
+.reader.book-active .reader-pages{display:none}
+.reader.book-active .book-reader{display:block}
+.book-spread{
+ position:relative;width:100%;height:calc(100dvh - 160px);min-height:0;
+ display:block;margin:0 auto;padding:0;border:0;border-radius:0;
+ overflow:hidden;background:#09090c;perspective:2200px;isolation:isolate;
+ touch-action:none;user-select:none;-webkit-user-select:none;
+ cursor:grab
+}
+.book-spread.is-dragging{cursor:grabbing}
+.book-spread img{-webkit-user-drag:none;user-drag:none;pointer-events:none}
+.book-drag-sheet{
+ position:absolute;inset:0;width:100%;height:100%;z-index:8;
+ transform-style:preserve-3d;pointer-events:none;will-change:transform,filter;
+}
+.book-drag-sheet.next{transform-origin:left center}
+.book-drag-sheet.previous{transform-origin:left center}
+.book-drag-sheet .turning-face{position:absolute;inset:0;width:100%;height:100%}
+.book-drag-sheet .turning-face{
+ overflow:hidden;background:#09090c;backface-visibility:hidden;
+ -webkit-backface-visibility:hidden;box-shadow:0 0 24px #0008
+}
+.book-drag-sheet .turning-face.back{transform:rotateY(180deg)}
+.book-drag-sheet .turning-face img{
+ width:100%;height:100%;object-fit:contain;pointer-events:none;
+ -webkit-user-drag:none;user-select:none
+}
+.book-drag-sheet.next .turning-face.front{
+ box-shadow:inset -16px 0 22px #0005,0 0 22px #0008
+}
+.book-drag-sheet.previous .turning-face.front{
+ box-shadow:inset 16px 0 22px #0005,0 0 22px #0008
+}
+.book-page{
+ position:absolute;inset:0;width:100%;height:100%;display:flex;
+ align-items:center;justify-content:center;overflow:hidden;
+ background:transparent;z-index:1
+}
+.book-page img{
+ display:block;width:100%;height:100%;max-height:none;min-height:0;
+ object-fit:contain;background:transparent;
+ transform:scale(var(--page-zoom,1));transform-origin:center center;
+ transition:transform 100ms ease-out;will-change:transform
+}
+.book-spread{touch-action:none;overscroll-behavior:contain}
+.book-spread.is-dragging{cursor:grabbing}
+.book-spread.is-zoomed{cursor:move}
+.book-spread .book-page{transform-style:preserve-3d}
+
+.book-page.blank{background:transparent}
+.book-page .reader-note{margin:12px;font-size:13px}
+.turning-sheet{
+ position:absolute;inset:0;width:100%;height:100%;z-index:5;
+ transform-style:preserve-3d;pointer-events:none
+}
+.turning-sheet.next{left:0;right:0;transform-origin:left center;transform:rotateY(0deg)}
+.turning-sheet.previous{left:0;right:0;transform-origin:left center;transform:rotateY(0deg)}
+.turning-sheet.animate-next{animation:turnNext .72s cubic-bezier(.22,.68,.18,1) forwards}
+.turning-sheet.animate-previous{animation:turnPrevious .72s cubic-bezier(.22,.68,.18,1) forwards}
+.turning-face{
+ position:absolute;inset:0;overflow:hidden;background:#09090c;
+ backface-visibility:hidden;-webkit-backface-visibility:hidden;
+ box-shadow:0 0 18px #0008
+}
+.turning-face img{
+ display:block;width:100%;height:100%;object-fit:contain;
+ background:transparent
+}
+.turning-face.back{transform:rotateY(180deg);background:#09090c}
+.turning-sheet.next .turning-face.front{box-shadow:inset -12px 0 18px #0005,0 0 18px #0008}
+.turning-sheet.previous .turning-face.front{box-shadow:inset 12px 0 18px #0005,0 0 18px #0008}
+@keyframes turnNext{0%{transform:rotateY(0deg);filter:brightness(1)}45%{filter:brightness(.78)}100%{transform:rotateY(180deg);filter:brightness(1)}}
+@keyframes turnPrevious{0%{transform:rotateY(0deg);filter:brightness(1)}45%{filter:brightness(.78)}100%{transform:rotateY(-180deg);filter:brightness(1)}}
+.book-spread.turning{overflow:hidden}
+.book-nav{display:flex;align-items:center;justify-content:center;gap:16px;margin:8px auto;color:var(--muted);font-size:13px}
+.book-nav button:disabled{opacity:.35;cursor:not-allowed}
+@media(prefers-reduced-motion:reduce){.turning-sheet.animate-next,.turning-sheet.animate-previous{animation-duration:.01ms}}
+@media(max-width:620px){
+ .book-spread{height:calc(100dvh - 145px)}
+ .book-nav{gap:8px;margin:6px auto}
+ .book-nav button{padding:9px 11px}
+}
+./* Reader controls stay subtle while idle and disappear during reading activity. */
+.reader-top,.book-nav{
+ opacity:.52;
+ transition:opacity .22s ease,transform .22s ease;
+}
+.reader-top:hover,.reader-top:focus-within,.book-nav:hover,.book-nav:focus-within{opacity:1}
+.reader.controls-hidden .reader-top{
+ opacity:0;
+ pointer-events:none;
+ transform:translateY(-8px);
+}
+.reader.controls-hidden .book-nav{
+ opacity:0;
+ pointer-events:none;
+ transform:translateY(8px);
+}
+.reader-top,.book-nav,.chapter-navigation{
+ position:relative;
+ z-index:20;
+ pointer-events:auto;
+}
+.chapter-navigation{
+ display:flex;
+ justify-content:space-between;
+ gap:12px;
+ max-width:900px;
+ margin:18px auto 28px;
+ padding:12px 10px;
+ opacity:.55;
+ transition:opacity .22s ease;
+}
+.chapter-navigation:hover,.chapter-navigation:focus-within{opacity:1}
+.chapter-navigation button{
+ pointer-events:auto;
+ background:#22222b;
+ color:#f5f5f7;
+ border:1px solid #454550;
+ border-radius:8px;
+ padding:10px 14px;
+ cursor:pointer;
+}
+.chapter-navigation button:disabled{opacity:.35;cursor:not-allowed}
+.reader.controls-hidden .chapter-navigation{
+ opacity:0;
+ pointer-events:none;
+}
+.reader.controls-hidden .chapter-navigation button{pointer-events:none}
+@media(max-width:620px){
+ .chapter-navigation{gap:8px;margin:14px auto 22px;padding:10px 6px}
+ .chapter-navigation button{font-size:12px;padding:9px 10px}
+}
+#closeReader,#toggleReaderMode,.book-nav button{transition:opacity .22s ease,transform .22s ease}
+@media(max-width:620px){
+ .reader-top{gap:6px}
+ .reader-top h2{font-size:12px}
+ .reader-actions button{padding:8px 9px;font-size:11px}
+ .book-spread{padding:4px;gap:2px;min-height:50vh}
+ .book-page img{height:calc(100dvh - 170px);min-height:220px}
+ .book-nav{gap:8px}
+ .book-nav button{padding:9px 11px}
+}
+
+  </style>
+ </head>
+ <body>
+  <header>
+   <div class="nav">
+    <a class="brand" href="#">
+     <img alt="MIB logo" src="mib-logo.webp"/>
+     <span>
+      <strong>
+       MIB
+      </strong>
+      <small>
+       MANGA IN BANGLA
+      </small>
+     </span>
+    </a>
+    <nav>
+     <a href="#home">
+      Home
+     </a>
+     <a href="#library">
+      Manga Library
+     </a>
+     <a href="#about">
+      About
+     </a>
+    </nav>
+    <input aria-label="Search manga" class="search" id="search" placeholder="Search manga..." type="search"/>
+   </div>
+  </header>
+  <main id="home">
+   <section class="hero">
+    <div class="hero-content">
+     <div class="eyebrow">
+      Your manga corner
+     </div>
+     <h1>
+      Stories worth
+      <br/>
+      turning pages for.
+     </h1>
+     <p>
+      Discover manga, explore new worlds and enjoy stories in Bangla. Welcome to MIB &mdash; Manga in Bangla.
+     </p>
+     <a class="primary" href="#library">
+      Explore Library
+     </a>
+    </div>
+   </section>
+   <div class="section-head" id="library">
+    <h2>
+     Explore Manga
+    </h2>
+    <span id="count">
+     6 titles
+    </span>
+   </div>
+   <div class="filters" id="filters">
+    <button class="filter active" data-genre="All">
+     All
+    </button>
+    <button class="filter" data-genre="Action">
+     Action
+    </button>
+    <button class="filter" data-genre="Romance">
+     Romance
+    </button>
+    <button class="filter" data-genre="Fantasy">
+     Fantasy
+    </button>
+    <button class="filter" data-genre="Drama">
+     Drama
+    </button>
+   </div>
+   <section class="grid" id="mangaGrid">
+   </section>
+   <div class="empty" id="empty">
+    No manga found. Try another search.
+   </div>
+   <section id="about">
+    <div class="section-head">
+     <h2>
+      About MIB
+     </h2>
+    </div>
+    <p style="color:var(--muted);line-height:1.7">
+     MIB &mdash; Manga in Bangla is a manga discovery and reading website concept. Add your own manga titles, descriptions, chapters and authorized page images to make this your own library.
+    </p>
+   </section>
+  </main>
+  <footer>
+   &copy;
+   <span id="year">
+   </span>
+   MIB &mdash; Manga in Bangla. Made for manga readers.
+  </footer>
+  <div class="modal" id="modal">
+   <div class="dialog">
+    <button aria-label="Close" class="close" id="closeModal">
+     &times;
+    </button>
+    <div class="eyebrow" id="detailGenre">
+    </div>
+    <h2 id="detailTitle">
+    </h2>
+    <p id="detailDesc">
+    </p>
+    <strong>
+     Chapters
+    </strong>
+    <div class="chapter-list" id="chapterList">
+    </div>
+   </div>
+  </div>
+  <div class="reader" id="reader">
+   <div class="reader-top">
+    <button id="closeReader">
+     &larr; Back
+    </button>
+    <h2 id="readerTitle"></h2>
+    <div class="reader-actions">
+     <button id="toggleReaderMode" type="button">Book view</button>
+    </div>
+   </div>
+   <div class="reader-pages" id="readerPages"></div>
+   <div class="book-reader" id="bookReader">
+    <div class="book-spread" id="bookSpread"></div>
+    <div class="book-nav">
+     <button id="previousSpread" type="button">Previous &rarr;</button>
+     <span id="bookPageCount">Page 1</span>
+     <button id="nextSpread" type="button">&larr; Next</button>
+    </div>
+   </div>
+   <div class="chapter-navigation" id="chapterNavigation">
+    <button id="previousChapter" type="button">← Previous chapter</button>
+    <button id="nextChapter" type="button">Next chapter →</button>
+   </div>
+  </div>
+  <script>
+   /* EDIT YOUR MANGA HERE.
+   Add your own titles, genres, descriptions and chapter names.
+   Only upload or link to manga pages you own or have permission to publish. */
+const manga = [
+ {
+  title: "I have a secret",
+  cover: "https://drive.google.com/file/d/1bfAnnUCtBLtJET2Fg1f7uu6NLGM89TY5/view?usp=drivesdk",
+  genre: "Romance",
+  genres: ["Romance", "Drama", "Supernatural", "Slice of Life"],
+  status: "Ongoing",
+  desc: "Five high school classmates hold secrets close to their hearts—hidden talents, unspoken feelings, and buried pain. As they collide with each other on the path to growing up, they might jostle some of those secrets free. From Yoru Sumino, acclaimed author of I Want to Eat Your Pancreas and I Had That Same Dream Again comes a gentle, intriguing tale about love, life, and the things we leave unsaid.",
+  chapters: [
+   {title:"Chapter 03",pages:[]},
+   {title:"Chapter 02",pages:[
+    "https://drive.google.com/file/d/1gVQ-JeLL_9e7pTVUqVteNVCLV1MN98zp/view?usp=drivesdk",
+    "https://drive.google.com/file/d/140WlWqoovYgWHJNJQMr6O1pmY4q1_yEk/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1q0lJFhLklidGZ-hSBZE9rZZXdFzGsZEn/view?usp=drivesdk",
+    "https://drive.google.com/file/d/16THqF-kIAVGa3HulmIqieormLBpQQAfb/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1WNF--LZxeAuf2mnxC3EFkdj7tNruI2zr/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1oJxWMRWjZold3rqblJFEH7l1NM-hsKEE/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1rm8nYmPeQeRgtHk8ZQn5hfXkgfPFdby0/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1PIw1pb0pViO7ELzZPEF1B7bs2ztxwE15/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1BfIcuw1D62r38YYUBD87JyOCYZEGze_a/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1yfu6gwHqucp4MHmeenijtKmFLiqj-Ok8/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1Kz0whBcwMfSxcTX2YLteCDH-kIU4jM0o/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1IR1Te_09hTAytOEB3lHjV4JdwGBq4gxN/view?usp=drivesdk",
+    "https://drive.google.com/file/d/17gsFl6wv9jFdDQjkHapxQ9o262oAZW9Y/view?usp=drivesdk",
+    "https://drive.google.com/file/d/11TwEkQ6Bqje_a67eznQO4Pv9ELm8EN8n/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1e1j3SleotiUceXr4Y0OXiGz2DKw0Kw0B/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1XLLFBeKlIKZDmONGgYHTHBkG6uPXLvQf/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1o8SdJsZDlxKg4WiQh2uKc8RiQlrBPEGo/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1o3pNc3Jh2w4l3xS4SvtPA4xGb4B8gP6_/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1LxZ5zbWacg4R_3y7kD1wCOysyC5RZ4oP/view?usp=drivesdk",
+    "https://drive.google.com/file/d/15MUG6QxtdTJh4rem1VZb1ZWEHe0iLD4T/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1YQr5xXIWGJbtkiptIuv_lrqpMxS5HyFd/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1tFdZjjt4FdZn_Ww8ex87jTdYYbHkz4CK/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1x6NMUX9vNxXmwa-m1EuMy5i7DwaEtKh1/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1lvjRgjwsFrB8JHCGn8uJg92FgkUfCxlO/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1RxZEjvC9j5GCW_y0iLdLsL7nuxB4fGL7/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1hMAg_CSlCLWf_MeEGey-yEPdr_cY8CFe/view?usp=drivesdk",
+    "https://drive.google.com/file/d/11SWUBQNAfKyqs6UXUcV8A0lRwm7aaAPe/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1PSvVBbf9ZzF4E_8ksJBgx0LGyNdx2FBb/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1J3d8Bd7sPU1xsTtZqwXFQqwx2xu8jvIt/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1M0FxFz25PQP9uKkp1bmBFjuZjZ8f5h9u/view?usp=drivesdk"
+   ]},
+   {title:"Chapter 01",pages:[
+    "https://drive.google.com/file/d/1q6x58I6WvuJu5_ubnjCvRpsNF8vHJUMs/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1XRhtQieTYxLTmRfC0-a8OSuP4MttH0Rj/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1DWZemA2dq8TlOtBCIRcLFaK0UQEZkRdl/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1eRquMFIGMXRYl_1M-pxI1ONhoBaj8sbQ/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1j9nHFGPowv_RxMy6gMQCsfln7TAbgsqe/view?usp=drivesdk",
+    "https://drive.google.com/file/d/14_Zt09vEfcsTSxtN4UBlHWIUDHMeKqg3/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1tXgt7ZQj6DZSD26fcUcYUYxpsqNl3srM/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1ELePxdgUBNEVoqJpwaUy9QoZ8gJ_-UVj/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1tggRHJa3A3QXfbQUxxyHzLXim_BZM3Kg/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1rb52oFLkOOIA0nYdH_pxSxiyLeg9LOgv/view?usp=drivesdk",
+    "https://drive.google.com/file/d/12rsZK5_dpPIR7gdSkjyv6tyiigIWRkJZ/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1qwMXwdrzxDzUBCSuP6TIYB1BM0vPpaLT/view?usp=drivesdk",
+    "https://drive.google.com/file/d/19OH5aCoUTWt7B2aIV9eUeRIODiHVkIZP/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1-T1Inw5CycWEedf24bTboqhMvb26zmHh/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1xFI3_gs1S-87bSIGBz5lT6r-NfFGN3lQ/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1zWSSIeGhTj9x8TERirpNTOc0dzyDaewb/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1X16qXXiTBDJioEiWKEfZyRyfzV8f_LjK/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1MoiR6FEyboWXZA0Pg_hgUAn3mgt41GFh/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1ib91vMVElxv01DM2UWxobLdk8Ed1U2rH/view?usp=drivesdk",
+    "https://drive.google.com/file/d/13-maFkhArxPyc_1SI5jfoDT7zli445bl/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1eIK7ShfD5w3P_e9NR8qfeP6lMwtv-fpZ/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1YJmfke2m5PaTWqq4uykAyM8-7TUZ16Dl/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1MXksRyy5DGU1I3vMhNP44AbxEB3GWDrj/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1gvNQ5U977pPXfeYMYCcMDp0HgQyMhYTz/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1oYr0bFsHPfAslK3FgxGDf_qPDAn4kaah/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1DBewKsfRTmPQEIgwbkEEH8iUlFX4S0U5/view?usp=drivesdk"
+   ]}
+  ]
+ },
+ {title:"Letters in Spring",genre:"Romance",status:"Upcoming",desc:"A gentle story about friendship, memories and unexpected feelings.",chapters:[
+  {title:"Chapter 05",pages:[]},{title:"Chapter 04",pages:[]},{title:"Chapter 03",pages:[]},{title:"Chapter 02",pages:[]},{title:"Chapter 01",pages:[]}
+ ]},
+ {title:"The Last Kingdom",genre:"Fantasy",status:"Upcoming",desc:"An ancient kingdom faces a mystery that could change its future.",chapters:[
+  {title:"Chapter 10",pages:[]},{title:"Chapter 09",pages:[]},{title:"Chapter 08",pages:[]},{title:"Chapter 01",pages:[]}
+ ]},
+ {title:"Silent Echo",genre:"Drama",status:"Upcoming",desc:"Different lives connect through one unforgettable event.",chapters:[
+  {title:"Chapter 04",pages:[]},{title:"Chapter 03",pages:[]},{title:"Chapter 02",pages:[]},{title:"Chapter 01",pages:[]}
+ ]},
+ {title:"Shadow Runner",genre:"Action",status:"Upcoming",desc:"A mysterious journey begins beyond the edge of the city.",chapters:[
+  {title:"Chapter 06",pages:[]},{title:"Chapter 05",pages:[]},{title:"Chapter 04",pages:[]},{title:"Chapter 01",pages:[]}
+ ]},
+ {title:"Moonlit Promise",genre:"Fantasy",status:"Upcoming",desc:"A magical promise leads two strangers toward their destiny.",chapters:[
+  {title:"Chapter 02",pages:[]},{title:"Chapter 01",pages:[]}
+ ]}
+];
+const grid=document.getElementById("mangaGrid"), search=document.getElementById("search");
+let activeGenre="All";
+function render(){
+ const q=search.value.trim().toLowerCase();
+ const items=manga.map((m,i)=>({...m,index:i})).filter(m=>(activeGenre==="All"||m.genre===activeGenre)&&(`${m.title} ${m.genre} ${m.genres||""} ${m.desc}`).toLowerCase().includes(q));
+ grid.innerHTML=items.map(m=>`<article class="card" data-index="${m.index}" tabindex="0"><div class="cover">${m.cover?`<img src="${escapeHTML(driveImageUrl(m.cover))}" alt="${escapeHTML(m.title)} cover" loading="lazy" onerror="this.style.display='none'">`:`<b>${escapeHTML(m.title)}</b>`}</div><div class="info"><h3>${escapeHTML(m.title)}</h3><div class="meta"><span class="tag">${escapeHTML(m.genre)}</span><span>${escapeHTML(m.status)}</span></div></div></article>`).join("");
+ document.getElementById("count").textContent=`${items.length} titles`;
+ document.getElementById("empty").style.display=items.length?"none":"block";
+}
+function openManga(index){
+ const m=manga[index];document.getElementById("detailTitle").textContent=m.title;
+ document.getElementById("detailGenre").textContent=m.genre+" · "+m.status;
+ document.getElementById("detailDesc").textContent=m.desc;
+ document.getElementById("chapterList").innerHTML=(m.chapters||[]).map((ch,i)=>`<a class="chapter" href="#" data-manga-index="${index}" data-chapter-index="${i}"><span>${escapeHTML(ch.title||ch)}</span><span>Read →</span></a>`).join("");
+ document.getElementById("modal").classList.add("show");
+}
+grid.addEventListener("click",e=>{const card=e.target.closest(".card");if(card)openManga(Number(card.dataset.index));});
+grid.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("card"))openManga(Number(e.target.dataset.index));});
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+function driveImageUrl(value){
+ const url=String(value||"").trim();
+ const match=url.match(/(?:\/file\/d\/|[?&]id=)([a-zA-Z0-9_-]+)/);
+ if(match)return "https://drive.google.com/thumbnail?id="+match[1]+"&sz=w2000";
+ return url;
+}
+
+let currentChapterPages=[];
+let currentChapterTitle="";
+let currentMangaIndex=0;
+let currentChapterIndex=0;
+let bookSpreadIndex=0;
+let backHideTimer=null;
+let touchStartX=0;
+let pageFlipInProgress=false;
+
+function showBackTemporarily(){
+ const reader=document.getElementById("reader");
+ reader.classList.remove("controls-hidden");
+ clearTimeout(backHideTimer);
+}
+function hideBackAfterActivity(){
+ const reader=document.getElementById("reader");
+ reader.classList.add("controls-hidden");
+ clearTimeout(backHideTimer);
+ backHideTimer=setTimeout(()=>reader.classList.remove("controls-hidden"),1800);
+}
+function setReaderMode(bookMode){
+ const reader=document.getElementById("reader");
+ const toggle=document.getElementById("toggleReaderMode");
+ reader.classList.toggle("book-active",bookMode);
+ toggle.textContent=bookMode?"Scroll view":"Book view";
+ if(bookMode)renderBookSpread();
+}
+function renderBookSpread(){
+ const spread=document.getElementById("bookSpread");
+ const count=document.getElementById("bookPageCount");
+ const previous=document.getElementById("previousSpread");
+ const next=document.getElementById("nextSpread");
+
+ if(!currentChapterPages.length){
+  spread.innerHTML='<div class="reader-note">Chapter pages are not added yet. Add image links to this chapter’s <code>pages</code> array.</div>';
+  count.textContent="No pages";
+  previous.disabled=true;
+  next.disabled=true;
+  return;
+ }
+
+ bookSpreadIndex=Math.max(0,Math.min(bookSpreadIndex,currentChapterPages.length-1));
+ const url=escapeHTML(driveImageUrl(currentChapterPages[bookSpreadIndex]));
+ const alt=escapeHTML(currentChapterTitle+" page "+(bookSpreadIndex+1));
+ spread.innerHTML=`<div class="book-page" data-page-index="${bookSpreadIndex}"><img src="${url}" alt="${alt}" loading="eager"></div>`;
+ applyPageZoom();
+
+ count.textContent="Page "+(bookSpreadIndex+1)+" of "+currentChapterPages.length;
+ previous.disabled=bookSpreadIndex===0;
+ next.disabled=bookSpreadIndex>=currentChapterPages.length-1;
+}
+function flipSpread(direction){
+ const targetIndex=Math.max(0,Math.min(currentChapterPages.length-1,bookSpreadIndex+direction));
+ if(targetIndex===bookSpreadIndex||pageFlipInProgress)return;
+ pageFlipInProgress=true;
+
+ const oldIndex=bookSpreadIndex;
+ const spread=document.getElementById("bookSpread");
+ const makeTurnImage=(index)=>{
+  if(index<0||index>=currentChapterPages.length)return "";
+  const url=escapeHTML(driveImageUrl(currentChapterPages[index]));
+  const alt=escapeHTML(currentChapterTitle+" page "+(index+1));
+  return `<img src="${url}" alt="${alt}" draggable="false">`;
+ };
+
+ // Put the next single page underneath, then turn the current page over it.
+ bookSpreadIndex=targetIndex;
+ renderBookSpread();
+
+ const sheet=document.createElement("div");
+ sheet.className="turning-sheet "+(direction>0?"next":"previous");
+ sheet.innerHTML=
+  `<div class="turning-face front">${makeTurnImage(oldIndex)}</div>`+
+  `<div class="turning-face back">${makeTurnImage(targetIndex)}</div>`;
+ spread.appendChild(sheet);
+ spread.classList.add("turning");
+
+ requestAnimationFrame(()=>{
+  sheet.classList.add(direction>0?"animate-next":"animate-previous");
+ });
+ hideBackAfterActivity();
+
+ const finish=()=>{
+  if(sheet.parentNode)sheet.remove();
+  spread.classList.remove("turning");
+  pageFlipInProgress=false;
+ };
+ sheet.addEventListener("animationend",finish,{once:true});
+ setTimeout(finish,850);
+}
+
+
+// Interactive page curl + two-finger zoom for Book view.
+let pageDrag = null;
+const activeBookPointers = new Map();
+let pageZoom = 1;
+let pinchStartDistance = 0;
+let pinchStartZoom = 1;
+let pinchActive = false;
+
+function pageImageMarkup(index){
+  const url = escapeHTML(driveImageUrl(currentChapterPages[index] || ""));
+  const alt = escapeHTML(currentChapterTitle + " page " + (index + 1));
+  return url ? `<img src="${url}" alt="${alt}" draggable="false">` : "";
+}
+
+function makeBookPage(index){
+  const page = document.createElement("div");
+  page.className = "book-page";
+  page.innerHTML = pageImageMarkup(index);
+  page.style.setProperty("--page-zoom", String(pageZoom));
+  return page;
+}
+
+function applyPageZoom(){
+  const spread = document.getElementById("bookSpread");
+  spread.style.setProperty("--page-zoom", String(pageZoom));
+  spread.classList.toggle("is-zoomed", pageZoom > 1.01);
+  spread.querySelectorAll(".book-page img").forEach(img => {
+    img.style.transform = `scale(${pageZoom})`;
+  });
+}
+
+function pointerDistance(a,b){
+  return Math.hypot(a.x-b.x,a.y-b.y);
+}
+
+function beginPageDrag(event){
+  const spread = document.getElementById("bookSpread");
+  if (!document.getElementById("reader").classList.contains("book-active")) return;
+  if (pageFlipInProgress || !currentChapterPages.length) return;
+  if (event.pointerType === "mouse" && event.button !== 0) return;
+  if (event.target.closest("button")) return;
+
+  activeBookPointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+  try { spread.setPointerCapture(event.pointerId); } catch (_) {}
+
+  // Two simultaneous touch pointers enter pinch-to-zoom mode.
+  if (activeBookPointers.size === 2 && event.pointerType !== "mouse") {
+    const pts = [...activeBookPointers.values()];
+    pinchStartDistance = Math.max(1,pointerDistance(pts[0],pts[1]));
+    pinchStartZoom = pageZoom;
+    pinchActive = true;
+    pageDrag = null;
+    spread.classList.remove("is-dragging");
+    event.preventDefault();
+    return;
+  }
+  if (activeBookPointers.size > 1 || pinchActive || pageZoom > 1.01) return;
+
+  const rect = spread.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const localX = event.clientX - rect.left;
+  const fromRight = localX >= rect.width * 0.5;
+  const direction = fromRight ? 1 : -1; // right edge = next, left edge = previous
+  const targetIndex = bookSpreadIndex + direction;
+  if (targetIndex < 0 || targetIndex >= currentChapterPages.length) return;
+
+  pageDrag = {
+    pointerId:event.pointerId, direction, targetIndex,
+    startX:event.clientX, startY:event.clientY,
+    x:event.clientX, y:event.clientY, rect,
+    moved:false, sheet:null, startedAt:performance.now()
+  };
+  spread.classList.add("is-dragging");
+  showBackTemporarily();
+  event.preventDefault();
+}
+
+function movePageDrag(event){
+  if (activeBookPointers.has(event.pointerId)) {
+    activeBookPointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+  }
+
+  const spread = document.getElementById("bookSpread");
+  if (pinchActive && activeBookPointers.size >= 2) {
+    const pts = [...activeBookPointers.values()];
+    const distance = Math.max(1,pointerDistance(pts[0],pts[1]));
+    pageZoom = Math.max(1,Math.min(3.2,pinchStartZoom * pinchStartDistance / distance));
+    applyPageZoom();
+    event.preventDefault();
+    return;
+  }
+
+  if (!pageDrag || event.pointerId !== pageDrag.pointerId) return;
+  event.preventDefault();
+  const drag = pageDrag;
+  drag.x = Math.max(drag.rect.left,Math.min(drag.rect.right,event.clientX));
+  drag.y = Math.max(drag.rect.top,Math.min(drag.rect.bottom,event.clientY));
+
+  const dx = drag.x-drag.startX;
+  const dy = drag.y-drag.startY;
+  const width = drag.rect.width;
+  const height = drag.rect.height;
+  const horizontalTravel = drag.direction > 0 ? -dx : dx;
+  const travel = Math.hypot(horizontalTravel,dy);
+  if (travel > 5) drag.moved = true;
+  if (!drag.moved) return;
+
+  if (!drag.sheet) {
+    drag.sheet = document.createElement("div");
+    drag.sheet.className = "book-drag-sheet " + (drag.direction > 0 ? "next" : "previous");
+    drag.sheet.style.transformOrigin = "left center";
+    drag.sheet.innerHTML =
+      `<div class="turning-face front">${pageImageMarkup(bookSpreadIndex)}</div>`+
+      `<div class="turning-face back">${pageImageMarkup(drag.targetIndex)}</div>`;
+    spread.appendChild(drag.sheet);
+  }
+
+  // The destination page is visible underneath the turning sheet.
+  let base = spread.querySelector(".book-page");
+  if (!base || Number(base.dataset.pageIndex) !== drag.targetIndex) {
+    const nextBase = makeBookPage(drag.targetIndex);
+    nextBase.dataset.pageIndex = String(drag.targetIndex);
+    if (base) base.replaceWith(nextBase); else spread.prepend(nextBase);
+  }
+
+  const progress = Math.max(0,Math.min(0.94,horizontalTravel / (width * 0.82)));
+  const verticalRatio = Math.max(-1,Math.min(1,dy / height));
+  const angle = progress * 164;
+  // Both next and previous sheets rotate around the left binding edge.
+  const rotate = drag.direction > 0 ? -angle : angle;
+  const lift = Math.min(28,Math.abs(dy)*0.12 + progress*8);
+  const tilt = -verticalRatio * progress * 16;
+
+  drag.sheet.style.transition = "none";
+  drag.sheet.style.transform =
+    `translate3d(${dx*0.035}px,${-lift}px,0) rotateY(${rotate}deg) rotateZ(${tilt}deg)`;
+  drag.sheet.style.filter = `brightness(${1-progress*0.16})`;
+  drag.sheet.style.setProperty("--curl-shadow",String(progress));
+  drag.lastProgress = progress;
+  drag.lastHorizontal = horizontalTravel;
+}
+
+function finishPageDrag(event,cancelled=false){
+  if (activeBookPointers.has(event.pointerId)) activeBookPointers.delete(event.pointerId);
+  if (pinchActive) {
+    if (activeBookPointers.size < 2) {
+      pinchActive = false;
+      pageDrag = null;
+    }
+    return;
+  }
+  if (!pageDrag || event.pointerId !== pageDrag.pointerId) return;
+
+  const drag = pageDrag;
+  pageDrag = null;
+  const spread = document.getElementById("bookSpread");
+  spread.classList.remove("is-dragging");
+  if (!drag.sheet) { hideBackAfterActivity(); return; }
+
+  const elapsed = Math.max(1,performance.now()-drag.startedAt);
+  const speed = (drag.lastHorizontal || 0) / elapsed;
+  const progress = drag.lastProgress || 0;
+  const shouldFlip = !cancelled && drag.moved &&
+    (progress > 0.22 || (progress > 0.10 && speed > 0.45));
+
+  if (shouldFlip) {
+    bookSpreadIndex = drag.targetIndex;
+    const base = spread.querySelector(".book-page");
+    if (base) base.dataset.pageIndex = String(bookSpreadIndex);
+    document.getElementById("bookPageCount").textContent =
+      `Page ${bookSpreadIndex+1} of ${currentChapterPages.length}`;
+    document.getElementById("previousSpread").disabled = bookSpreadIndex===0;
+    document.getElementById("nextSpread").disabled =
+      bookSpreadIndex>=currentChapterPages.length-1;
+
+    pageFlipInProgress = true;
+    drag.sheet.style.transition =
+      "transform 560ms cubic-bezier(.2,.72,.18,1),filter 560ms ease";
+    drag.sheet.style.transform =
+      `translate3d(0,0,0) rotateY(${drag.direction>0?-180:180}deg) rotateZ(0deg)`;
+    drag.sheet.style.filter = "brightness(.98)";
+    const done = () => {
+      drag.sheet?.remove();
+      pageFlipInProgress = false;
+    };
+    drag.sheet.addEventListener("transitionend",done,{once:true});
+    setTimeout(done,620);
+  } else {
+    // Restore the original page beneath the sheet before curling it back.
+    const base = spread.querySelector(".book-page");
+    const original = makeBookPage(bookSpreadIndex);
+    original.dataset.pageIndex = String(bookSpreadIndex);
+    if (base) base.replaceWith(original); else spread.prepend(original);
+    drag.sheet.style.transition =
+      "transform 420ms cubic-bezier(.2,.72,.18,1),filter 420ms ease";
+    drag.sheet.style.transform = "translate3d(0,0,0) rotateY(0deg) rotateZ(0deg)";
+    drag.sheet.style.filter = "brightness(1)";
+    const remove = () => drag.sheet?.remove();
+    drag.sheet.addEventListener("transitionend",remove,{once:true});
+    setTimeout(remove,470);
+  }
+  hideBackAfterActivity();
+}
+
+function resetPageZoom(){
+  pageZoom=1;
+  applyPageZoom();
+}
+
+function updateChapterButtons(){
+ const chapters=manga[currentMangaIndex]?.chapters||[];
+ document.getElementById("previousChapter").disabled=currentChapterIndex>=chapters.length-1;
+ document.getElementById("nextChapter").disabled=currentChapterIndex<=0;
+}
+function goToChapter(direction){
+ const chapters=manga[currentMangaIndex]?.chapters||[];
+ const targetIndex=currentChapterIndex+direction;
+ if(targetIndex<0||targetIndex>=chapters.length)return;
+ openChapter(currentMangaIndex,targetIndex);
+}
+function openChapter(mangaIndex,chapterIndex){
+ const m=manga[mangaIndex], chapter=m.chapters[chapterIndex];
+ if(!m||!chapter)return;
+ currentMangaIndex=mangaIndex;
+ currentChapterIndex=chapterIndex;
+ currentChapterPages=Array.isArray(chapter.pages)?chapter.pages:[];
+ currentChapterTitle=chapter.title||"Chapter";
+ bookSpreadIndex=0;
+ resetPageZoom();
+ document.getElementById("readerTitle").textContent=m.title+" — "+chapter.title;
+ const pages=document.getElementById("readerPages");
+ if(!currentChapterPages.length){
+  pages.innerHTML='<div class="reader-note"><strong>Chapter pages are not added yet.</strong><br>Add Google Drive image share links to this chapter’s <code>pages</code> array in the manga data, then publish the updated index.html.</div>';
+ }else{
+  pages.innerHTML=currentChapterPages.map((url,i)=>`<img src="${escapeHTML(driveImageUrl(url))}" alt="${escapeHTML(chapter.title)} page ${i+1}" loading="${i<2?"eager":"lazy"}" onerror="this.insertAdjacentHTML('afterend','<div class=&quot;reader-note&quot;>Page '+(${i+1})+' could not load. Check that its Google Drive image is shared as Anyone with the link.</div>');this.remove();">`).join("");
+ }
+ document.getElementById("modal").classList.remove("show");
+ const reader=document.getElementById("reader");
+ reader.classList.add("show");
+ reader.classList.remove("book-active","controls-hidden");
+ document.getElementById("toggleReaderMode").textContent="Book view";
+ reader.scrollTop=0;
+ renderBookSpread();
+ updateChapterButtons();
+ showBackTemporarily();
+}
+
+document.getElementById("chapterList").addEventListener("click",e=>{
+ const link=e.target.closest("[data-chapter-index]");
+ if(!link)return;
+ e.preventDefault();
+ openChapter(Number(link.dataset.mangaIndex),Number(link.dataset.chapterIndex));
+});
+document.getElementById("closeModal").onclick=()=>document.getElementById("modal").classList.remove("show");
+document.getElementById("closeReader").addEventListener("click",e=>{
+ e.stopPropagation();
+ clearTimeout(backHideTimer);
+ document.getElementById("reader").classList.remove("show","controls-hidden");
+});
+document.getElementById("toggleReaderMode").addEventListener("click",e=>{
+ e.stopPropagation();
+ const reader=document.getElementById("reader");
+ setReaderMode(!reader.classList.contains("book-active"));
+ showBackTemporarily();
+});
+document.getElementById("previousSpread").addEventListener("click",e=>{e.stopPropagation();flipSpread(-1);});
+document.getElementById("nextSpread").addEventListener("click",e=>{e.stopPropagation();flipSpread(1);});
+document.getElementById("previousChapter").addEventListener("click",e=>{e.stopPropagation();goToChapter(1);showBackTemporarily();});
+document.getElementById("nextChapter").addEventListener("click",e=>{e.stopPropagation();goToChapter(-1);showBackTemporarily();});
+document.getElementById("reader").addEventListener("scroll",hideBackAfterActivity,{passive:true});
+document.getElementById("reader").addEventListener("wheel",hideBackAfterActivity,{passive:true});
+const bookSpreadElement = document.getElementById("bookSpread");
+bookSpreadElement.addEventListener("pointerdown", beginPageDrag);
+bookSpreadElement.addEventListener("pointermove", movePageDrag);
+bookSpreadElement.addEventListener("pointerup", e => finishPageDrag(e, false));
+bookSpreadElement.addEventListener("pointercancel", e => finishPageDrag(e, true));
+bookSpreadElement.addEventListener("lostpointercapture", e => {
+  if (pageDrag && e.pointerId === pageDrag.pointerId) finishPageDrag(e, true);
+});
+document.addEventListener("keydown",e=>{
+ const reader=document.getElementById("reader");
+ if(!reader.classList.contains("show"))return;
+ if(reader.classList.contains("book-active")&&e.key==="ArrowRight"){e.preventDefault();flipSpread(1);}
+ else if(reader.classList.contains("book-active")&&e.key==="ArrowLeft"){e.preventDefault();flipSpread(-1);}
+ else if(e.key==="Escape"){
+  clearTimeout(backHideTimer);
+  reader.classList.remove("show");
+ }else{
+  hideBackAfterActivity();
+ }
+});
+
+document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")e.currentTarget.classList.remove("show")});
+search.addEventListener("input",render);
+document.getElementById("filters").addEventListener("click",e=>{if(!e.target.matches("button"))return;document.querySelectorAll(".filter").forEach(b=>b.classList.remove("active"));e.target.classList.add("active");activeGenre=e.target.dataset.genre;render();});
+document.getElementById("year").textContent=new Date().getFullYear();
+render();
+  </script>
+ </body>
+</html>
