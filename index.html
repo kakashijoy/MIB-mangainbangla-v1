@@ -53,11 +53,8 @@ footer{border-top:1px solid var(--line);padding:25px 20px;text-align:center;colo
 .book-reader{display:none;max-width:1100px;margin:8px auto 24px}
 .reader.book-active .reader-pages{display:none}
 .reader.book-active .book-reader{display:block}
-.book-spread{display:flex;align-items:stretch;justify-content:center;gap:3px;width:100%;min-height:55vh;background:#15151b;border:1px solid #30303a;border-radius:8px;overflow:hidden;padding:10px;perspective:1600px}
-.book-page{width:50%;min-width:0;display:flex;align-items:center;justify-content:center;background:#08080a;overflow:hidden;transform-origin:left center;backface-visibility:hidden}
-.book-spread.is-flipping .book-page{animation:bookPageFlip .38s ease both}
-@keyframes bookPageFlip{0%{opacity:.65;transform:rotateY(-9deg)}55%{opacity:.9;transform:rotateY(5deg)}100%{opacity:1;transform:rotateY(0)}}
-.book-spread.is-flipping .book-page:nth-child(2){animation-delay:.04s}
+.book-spread{display:flex;align-items:stretch;justify-content:center;gap:3px;width:100%;min-height:55vh;background:#15151b;border:1px solid #30303a;border-radius:8px;overflow:hidden;padding:10px}
+.book-page{width:50%;min-width:0;display:flex;align-items:center;justify-content:center;background:#08080a;overflow:hidden}
 .book-page img{display:block;width:100%;height:calc(100dvh - 190px);max-height:780px;min-height:260px;object-fit:contain}
 .book-page.blank{background:linear-gradient(90deg,#111116,#1a1a21)}
 .book-page .reader-note{margin:12px;font-size:13px}
@@ -214,19 +211,99 @@ footer{border-top:1px solid var(--line);padding:25px 20px;text-align:center;colo
    Add your own titles, genres, descriptions and chapter names.
    Only upload or link to manga pages you own or have permission to publish. */
 const manga = [
- {title:"Crimson Horizon",genre:"Action",status:"Ongoing",desc:"A young hero steps into a world full of hidden powers and difficult choices.",chapters:[{title:"Chapter 03",pages:[]},{title:"Chapter 02",pages:[]},{title:"Chapter 01",pages:[]}]},
- {title:"Letters in Spring",genre:"Romance",status:"Ongoing",desc:"A gentle story about friendship, memories and unexpected feelings.",chapters:[{title:"Chapter 05",pages:[]},{title:"Chapter 04",pages:[]},{title:"Chapter 03",pages:[]},{title:"Chapter 02",pages:[]},{title:"Chapter 01",pages:[]}]},
- {title:"The Last Kingdom",genre:"Fantasy",status:"Completed",desc:"An ancient kingdom faces a mystery that could change its future.",chapters:[{title:"Chapter 10",pages:[]},{title:"Chapter 09",pages:[]},{title:"Chapter 08",pages:[]},{title:"Chapter 01",pages:[]}]},
- {title:"Silent Echo",genre:"Drama",status:"Ongoing",desc:"Different lives connect through one unforgettable event.",chapters:[{title:"Chapter 04",pages:[]},{title:"Chapter 03",pages:[]},{title:"Chapter 02",pages:[]},{title:"Chapter 01",pages:[]}]},
- {title:"Shadow Runner",genre:"Action",status:"Ongoing",desc:"A mysterious journey begins beyond the edge of the city.",chapters:[{title:"Chapter 06",pages:[]},{title:"Chapter 05",pages:[]},{title:"Chapter 04",pages:[]},{title:"Chapter 01",pages:[]}]},
- {title:"Moonlit Promise",genre:"Fantasy",status:"Ongoing",desc:"A magical promise leads two strangers toward their destiny.",chapters:[{title:"Chapter 02",pages:[]},{title:"Chapter 01",pages:[]}]}
+ {
+  title: "I have a secret",
+  cover: "https://drive.google.com/file/d/1bfAnnUCtBLtJET2Fg1f7uu6NLGM89TY5/view?usp=drivesdk",
+  genre: "Romance",
+  genres: ["Romance", "Drama", "Supernatural", "Slice of Life"],
+  status: "Ongoing",
+  desc: "Five high school classmates hold secrets close to their hearts—hidden talents, unspoken feelings, and buried pain. As they collide with each other on the path to growing up, they might jostle some of those secrets free. From Yoru Sumino, acclaimed author of I Want to Eat Your Pancreas and I Had That Same Dream Again comes a gentle, intriguing tale about love, life, and the things we leave unsaid.",
+  chapters: [
+   {title:"Chapter 03",pages:[]},
+   {title:"Chapter 02",pages:[
+    "https://drive.google.com/file/d/1gVQ-JeLL_9e7pTVUqVteNVCLV1MN98zp/view?usp=drivesdk",
+    "https://drive.google.com/file/d/140WlWqoovYgWHJNJQMr6O1pmY4q1_yEk/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1q0lJFhLklidGZ-hSBZE9rZZXdFzGsZEn/view?usp=drivesdk",
+    "https://drive.google.com/file/d/16THqF-kIAVGa3HulmIqieormLBpQQAfb/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1WNF--LZxeAuf2mnxC3EFkdj7tNruI2zr/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1oJxWMRWjZold3rqblJFEH7l1NM-hsKEE/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1rm8nYmPeQeRgtHk8ZQn5hfXkgfPFdby0/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1PIw1pb0pViO7ELzZPEF1B7bs2ztxwE15/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1BfIcuw1D62r38YYUBD87JyOCYZEGze_a/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1yfu6gwHqucp4MHmeenijtKmFLiqj-Ok8/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1Kz0whBcwMfSxcTX2YLteCDH-kIU4jM0o/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1IR1Te_09hTAytOEB3lHjV4JdwGBq4gxN/view?usp=drivesdk",
+    "https://drive.google.com/file/d/17gsFl6wv9jFdDQjkHapxQ9o262oAZW9Y/view?usp=drivesdk",
+    "https://drive.google.com/file/d/11TwEkQ6Bqje_a67eznQO4Pv9ELm8EN8n/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1e1j3SleotiUceXr4Y0OXiGz2DKw0Kw0B/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1XLLFBeKlIKZDmONGgYHTHBkG6uPXLvQf/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1o8SdJsZDlxKg4WiQh2uKc8RiQlrBPEGo/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1o3pNc3Jh2w4l3xS4SvtPA4xGb4B8gP6_/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1LxZ5zbWacg4R_3y7kD1wCOysyC5RZ4oP/view?usp=drivesdk",
+    "https://drive.google.com/file/d/15MUG6QxtdTJh4rem1VZb1ZWEHe0iLD4T/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1YQr5xXIWGJbtkiptIuv_lrqpMxS5HyFd/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1tFdZjjt4FdZn_Ww8ex87jTdYYbHkz4CK/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1x6NMUX9vNxXmwa-m1EuMy5i7DwaEtKh1/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1lvjRgjwsFrB8JHCGn8uJg92FgkUfCxlO/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1RxZEjvC9j5GCW_y0iLdLsL7nuxB4fGL7/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1hMAg_CSlCLWf_MeEGey-yEPdr_cY8CFe/view?usp=drivesdk",
+    "https://drive.google.com/file/d/11SWUBQNAfKyqs6UXUcV8A0lRwm7aaAPe/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1PSvVBbf9ZzF4E_8ksJBgx0LGyNdx2FBb/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1J3d8Bd7sPU1xsTtZqwXFQqwx2xu8jvIt/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1M0FxFz25PQP9uKkp1bmBFjuZjZ8f5h9u/view?usp=drivesdk"
+   ]},
+   {title:"Chapter 01",pages:[
+    "https://drive.google.com/file/d/1q6x58I6WvuJu5_ubnjCvRpsNF8vHJUMs/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1XRhtQieTYxLTmRfC0-a8OSuP4MttH0Rj/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1DWZemA2dq8TlOtBCIRcLFaK0UQEZkRdl/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1eRquMFIGMXRYl_1M-pxI1ONhoBaj8sbQ/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1j9nHFGPowv_RxMy6gMQCsfln7TAbgsqe/view?usp=drivesdk",
+    "https://drive.google.com/file/d/14_Zt09vEfcsTSxtN4UBlHWIUDHMeKqg3/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1tXgt7ZQj6DZSD26fcUcYUYxpsqNl3srM/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1ELePxdgUBNEVoqJpwaUy9QoZ8gJ_-UVj/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1tggRHJa3A3QXfbQUxxyHzLXim_BZM3Kg/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1rb52oFLkOOIA0nYdH_pxSxiyLeg9LOgv/view?usp=drivesdk",
+    "https://drive.google.com/file/d/12rsZK5_dpPIR7gdSkjyv6tyiigIWRkJZ/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1qwMXwdrzxDzUBCSuP6TIYB1BM0vPpaLT/view?usp=drivesdk",
+    "https://drive.google.com/file/d/19OH5aCoUTWt7B2aIV9eUeRIODiHVkIZP/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1-T1Inw5CycWEedf24bTboqhMvb26zmHh/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1xFI3_gs1S-87bSIGBz5lT6r-NfFGN3lQ/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1zWSSIeGhTj9x8TERirpNTOc0dzyDaewb/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1X16qXXiTBDJioEiWKEfZyRyfzV8f_LjK/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1MoiR6FEyboWXZA0Pg_hgUAn3mgt41GFh/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1ib91vMVElxv01DM2UWxobLdk8Ed1U2rH/view?usp=drivesdk",
+    "https://drive.google.com/file/d/13-maFkhArxPyc_1SI5jfoDT7zli445bl/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1eIK7ShfD5w3P_e9NR8qfeP6lMwtv-fpZ/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1YJmfke2m5PaTWqq4uykAyM8-7TUZ16Dl/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1MXksRyy5DGU1I3vMhNP44AbxEB3GWDrj/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1gvNQ5U977pPXfeYMYCcMDp0HgQyMhYTz/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1oYr0bFsHPfAslK3FgxGDf_qPDAn4kaah/view?usp=drivesdk",
+    "https://drive.google.com/file/d/1DBewKsfRTmPQEIgwbkEEH8iUlFX4S0U5/view?usp=drivesdk"
+   ]}
+  ]
+ },
+ {title:"Letters in Spring",genre:"Romance",status:"Upcoming",desc:"A gentle story about friendship, memories and unexpected feelings.",chapters:[
+  {title:"Chapter 05",pages:[]},{title:"Chapter 04",pages:[]},{title:"Chapter 03",pages:[]},{title:"Chapter 02",pages:[]},{title:"Chapter 01",pages:[]}
+ ]},
+ {title:"The Last Kingdom",genre:"Fantasy",status:"Upcoming",desc:"An ancient kingdom faces a mystery that could change its future.",chapters:[
+  {title:"Chapter 10",pages:[]},{title:"Chapter 09",pages:[]},{title:"Chapter 08",pages:[]},{title:"Chapter 01",pages:[]}
+ ]},
+ {title:"Silent Echo",genre:"Drama",status:"Upcoming",desc:"Different lives connect through one unforgettable event.",chapters:[
+  {title:"Chapter 04",pages:[]},{title:"Chapter 03",pages:[]},{title:"Chapter 02",pages:[]},{title:"Chapter 01",pages:[]}
+ ]},
+ {title:"Shadow Runner",genre:"Action",status:"Upcoming",desc:"A mysterious journey begins beyond the edge of the city.",chapters:[
+  {title:"Chapter 06",pages:[]},{title:"Chapter 05",pages:[]},{title:"Chapter 04",pages:[]},{title:"Chapter 01",pages:[]}
+ ]},
+ {title:"Moonlit Promise",genre:"Fantasy",status:"Upcoming",desc:"A magical promise leads two strangers toward their destiny.",chapters:[
+  {title:"Chapter 02",pages:[]},{title:"Chapter 01",pages:[]}
+ ]}
 ];
 const grid=document.getElementById("mangaGrid"), search=document.getElementById("search");
 let activeGenre="All";
 function render(){
  const q=search.value.trim().toLowerCase();
- const items=manga.map((m,i)=>({...m,index:i})).filter(m=>(activeGenre==="All"||m.genre===activeGenre)&&(`${m.title} ${m.genre} ${m.desc}`).toLowerCase().includes(q));
- grid.innerHTML=items.map(m=>`<article class="card" data-index="${m.index}" tabindex="0"><div class="cover"><b>${m.title}</b></div><div class="info"><h3>${m.title}</h3><div class="meta"><span class="tag">${m.genre}</span><span>${m.status}</span></div></div></article>`).join("");
+ const items=manga.map((m,i)=>({...m,index:i})).filter(m=>(activeGenre==="All"||m.genre===activeGenre)&&(`${m.title} ${m.genre} ${m.genres||""} ${m.desc}`).toLowerCase().includes(q));
+ grid.innerHTML=items.map(m=>`<article class="card" data-index="${m.index}" tabindex="0"><div class="cover">${m.cover?`<img src="${escapeHTML(driveImageUrl(m.cover))}" alt="${escapeHTML(m.title)} cover" loading="lazy" onerror="this.style.display='none'">`:`<b>${escapeHTML(m.title)}</b>`}</div><div class="info"><h3>${escapeHTML(m.title)}</h3><div class="meta"><span class="tag">${escapeHTML(m.genre)}</span><span>${escapeHTML(m.status)}</span></div></div></article>`).join("");
  document.getElementById("count").textContent=`${items.length} titles`;
  document.getElementById("empty").style.display=items.length?"none":"block";
 }
@@ -234,6 +311,7 @@ function openManga(index){
  const m=manga[index];document.getElementById("detailTitle").textContent=m.title;
  document.getElementById("detailGenre").textContent=m.genre+" · "+m.status;
  document.getElementById("detailDesc").textContent=m.desc;
+ document.getElementById("chapterList").innerHTML=(m.chapters||[]).map((ch,i)=>`<a class="chapter" href="#" data-manga-index="${index}" data-chapter-index="${i}"><span>${escapeHTML(ch.title||ch)}</span><span>Read →</span></a>`).join("");
  document.getElementById("chapterList").innerHTML=(m.chapters||[]).map((ch,i)=>`<a class="chapter" href="#" data-manga-index="${index}" data-chapter-index="${i}"><span>${escapeHTML(ch.title||ch)}</span><span>Read →</span></a>`).join("");
  document.getElementById("modal").classList.add("show");
 }
@@ -245,7 +323,7 @@ function escapeHTML(value){
 function driveImageUrl(value){
  const url=String(value||"").trim();
  const match=url.match(/(?:\/file\/d\/|[?&]id=)([a-zA-Z0-9_-]+)/);
- if(match)return "https://drive.google.com/uc?export=view&id="+match[1];
+ if(match)return "https://drive.google.com/thumbnail?id="+match[1]+"&sz=w2000";
  return url;
 }
 
@@ -306,12 +384,9 @@ function flipSpread(direction){
  const total=currentChapterPages.length<=1?1:1+Math.ceil((currentChapterPages.length-1)/2);
  const nextIndex=Math.max(0,Math.min(total-1,bookSpreadIndex+direction));
  if(nextIndex!==bookSpreadIndex){
-  const spread=document.getElementById("bookSpread");
   bookSpreadIndex=nextIndex;
   renderBookSpread();
-  spread.classList.add("is-flipping");
   hideBackAfterActivity();
-  setTimeout(()=>spread.classList.remove("is-flipping"),420);
  }
 }
 
@@ -344,7 +419,40 @@ document.getElementById("chapterList").addEventListener("click",e=>{
  openChapter(Number(link.dataset.mangaIndex),Number(link.dataset.chapterIndex));
 });
 document.getElementById("closeModal").onclick=()=>document.getElementById("modal").classList.remove("show");
-document.getElementById("closeReader").onclick=()=>{clearTimeout(backHideTimer);const reader=document.getElementById("reader");reader.classList.remove("show","controls-hidden","book-active");};
+document.getElementById("closeReader").onclick=()=>{clearTimeout(backHideTimer);document.getElementById("reader").classList.remove("show");};
 
 document.getElementById("toggleReaderMode").onclick=()=>{
- const reader
+ const reader=document.getElementById("reader");
+ setReaderMode(!reader.classList.contains("book-active"));
+ hideBackAfterActivity();
+};
+document.getElementById("previousSpread").onclick=()=>flipSpread(-1);
+document.getElementById("nextSpread").onclick=()=>flipSpread(1);
+document.getElementById("reader").addEventListener("scroll",hideBackAfterActivity,{passive:true});
+document.getElementById("reader").addEventListener("wheel",hideBackAfterActivity,{passive:true});
+document.getElementById("reader").addEventListener("touchstart",e=>{
+ touchStartX=e.changedTouches[0].screenX;
+},{passive:true});
+document.getElementById("reader").addEventListener("touchend",e=>{
+ const delta=e.changedTouches[0].screenX-touchStartX;
+ if(document.getElementById("reader").classList.contains("book-active")&&Math.abs(delta)>45){
+  flipSpread(delta<0?1:-1);
+ }else{
+  hideBackAfterActivity();
+ }
+},{passive:true});
+document.addEventListener("keydown",e=>{
+ const reader=document.getElementById("reader");
+ if(!reader.classList.contains("show"))return;
+ if(reader.classList.contains("book-active")&&e.key==="ArrowRight"){e.preventDefault();flipSpread(1);}
+ if(reader.classList.contains("book-active")&&e.key==="ArrowLeft"){e.preventDefault();flipSpread(-1);}
+});
+
+document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")e.currentTarget.classList.remove("show")});
+search.addEventListener("input",render);
+document.getElementById("filters").addEventListener("click",e=>{if(!e.target.matches("button"))return;document.querySelectorAll(".filter").forEach(b=>b.classList.remove("active"));e.target.classList.add("active");activeGenre=e.target.dataset.genre;render();});
+document.getElementById("year").textContent=new Date().getFullYear();
+render();
+  </script>
+ </body>
+</html>
