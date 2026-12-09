@@ -390,6 +390,45 @@ footer{border-top:1px solid var(--line);padding:25px 20px;text-align:center;colo
     border-radius: 13px;
   }
  }
+/* MIB Animated Dot Grid Background */
+html {
+  background: #101014;
+}
+
+body {
+  background: transparent !important;
+  position: relative;
+  isolation: isolate;
+}
+
+#dot-wave-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: .8;
+}
+
+/* Keep website content above the animation */
+body > header,
+body > main,
+body > footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* Let the animated background show through */
+.hero {
+  background: radial-gradient(
+    circle at 85% 30%,
+    rgba(105, 32, 45, .65),
+    rgba(48, 32, 42, .55) 35%,
+    rgba(25, 25, 32, .55) 70%,
+    rgba(21, 21, 27, .55)
+  ) !important;
+}
   </style>
  </head>
  <body>
@@ -1077,6 +1116,137 @@ search.addEventListener("input",render);
 document.getElementById("filters").addEventListener("click",e=>{if(!e.target.matches("button"))return;activeGenre=e.target.dataset.genre;renderGenreFilters();render();});
 document.getElementById("year").textContent=new Date().getFullYear();
 render();
+/* =================================
+   MIB DOT GRID WAVE ANIMATION
+================================= */
+
+(() => {
+  const canvas = document.getElementById("dot-wave-bg");
+  if (!canvas) return;
+
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  let width = 0;
+  let height = 0;
+  let spacing = 25;
+  let animationId = null;
+  let lastFrame = 0;
+
+  const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+
+  const pointer = {
+    x: -1000,
+    y: -1000
+  };
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+
+    width = window.innerWidth;
+    height = window.innerHeight;
+
+    spacing = width < 600 ? 23 : 27;
+
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    draw(0);
+  }
+
+  function draw(time) {
+    ctx.clearRect(0, 0, width, height);
+
+    const t = reducedMotion ? 0 : time * 0.00065;
+
+    for (let y = spacing / 2; y < height; y += spacing) {
+      for (let x = spacing / 2; x < width; x += spacing) {
+
+        // Traveling diagonal wave
+        const phase = x * 0.013 + y * 0.008 - t;
+        const wave = Math.pow(
+          Math.max(0, Math.sin(phase)),
+          5
+        );
+
+        // Mouse-reactive glow
+        const distance = Math.hypot(
+          x - pointer.x,
+          y - pointer.y
+        );
+
+        const lens = Math.exp(
+          -(distance * distance) / 18000
+        );
+
+        const intensity = Math.min(
+          1,
+          wave * 0.85 + lens * 0.55
+        );
+
+        const radius = 1 + wave * 1.5 + lens * 1.1;
+
+        // MIB red accent mixed with soft grey
+        const red = Math.round(145 + intensity * 95);
+        const green = Math.round(145 - intensity * 95);
+        const blue = Math.round(155 - intensity * 80);
+
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+
+        ctx.fillStyle =
+          `rgba(${red},${green},${blue},${0.22 + intensity * 0.55})`;
+
+        ctx.fill();
+      }
+    }
+  }
+
+  function animate(time) {
+    if (document.hidden) return;
+
+    if (time - lastFrame >= 30) {
+      draw(time);
+      lastFrame = time;
+    }
+
+    animationId = requestAnimationFrame(animate);
+  }
+
+  window.addEventListener("pointermove", (e) => {
+    pointer.x = e.clientX;
+    pointer.y = e.clientY;
+  }, { passive: true });
+
+  window.addEventListener("pointerout", (e) => {
+    if (!e.relatedTarget) {
+      pointer.x = -1000;
+      pointer.y = -1000;
+    }
+  });
+
+  window.addEventListener("resize", resize);
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      cancelAnimationFrame(animationId);
+    } else if (!reducedMotion) {
+      animationId = requestAnimationFrame(animate);
+    } else {
+      draw(0);
+    }
+  });
+
+  resize();
+
+  if (!reducedMotion) {
+    animationId = requestAnimationFrame(animate);
+  }
+})();
   </script>
  </body>
 </html>
