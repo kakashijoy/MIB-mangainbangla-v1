@@ -411,6 +411,141 @@ body > footer {
     rgba(21, 21, 27, .55)
   ) !important;
 }
+   
+/* =================================
+   MIB — MANGA COVER GRID
+================================= */
+
+/* Desktop: 5 columns */
+#mangaGrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+}
+
+#mangaGrid .card {
+  min-width: 0;
+  overflow: hidden;
+  background: rgba(255,255,255,.045) !important;
+  border: 1px solid rgba(255,255,255,.12) !important;
+  border-radius: 12px !important;
+  cursor: pointer;
+  transform: none;
+}
+
+/* Cover */
+#mangaGrid .cover {
+  height: auto !important;
+  aspect-ratio: 2 / 3;
+  padding: 0 !important;
+  position: relative;
+  overflow: hidden;
+  background: #171720 !important;
+}
+
+#mangaGrid .cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover !important;
+  display: block;
+}
+
+/* Preserve the full cover when requested */
+#mangaGrid .cover.cover-full img {
+  object-fit: contain !important;
+}
+
+/* English title below cover */
+#mangaGrid .info {
+  padding: 9px !important;
+  background: rgba(255,255,255,.035) !important;
+}
+
+#mangaGrid .info h3 {
+  display: block;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #fff !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: none !important;
+  border: 0 !important;
+}
+
+/* Hide genres and status normally */
+#mangaGrid .info .meta {
+  display: none !important;
+}
+
+/* Bangla title + genres overlay */
+.cover-peek {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 9px;
+  padding: 10px;
+  opacity: 0;
+  visibility: hidden;
+  background: linear-gradient(
+    to top,
+    rgba(5,5,10,.96),
+    rgba(5,5,10,.65) 55%,
+    rgba(5,5,10,.08)
+  );
+  transition: opacity .2s ease, visibility .2s ease;
+}
+
+.card.show-cover-info .cover-peek {
+  opacity: 1;
+  visibility: visible;
+}
+
+.cover-peek strong {
+  color: white;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.cover-peek .genre-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.cover-peek .tag {
+  font-size: 10px;
+  padding: 3px 6px;
+  color: #ffb0ba;
+  background: rgba(240,68,82,.25);
+  border: 1px solid rgba(255,120,140,.4);
+  border-radius: 20px;
+}
+
+/* Phone: 3 columns */
+@media(max-width:620px) {
+  #mangaGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  #mangaGrid .info {
+    padding: 7px !important;
+  }
+
+  #mangaGrid .info h3 {
+    font-size: 11px;
+  }
+}
+
+/* Desktop: 5 columns */
+@media(min-width:901px) {
+  #mangaGrid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
   </style>
  </head>
  <body>
@@ -587,6 +722,7 @@ body > footer {
 const manga = [
  {
   title: "I have a secret",
+  banglaTitle: "আমার একটা সিক্রেট আছে!",
   cover: "https://drive.google.com/file/d/1bfAnnUCtBLtJET2Fg1f7uu6NLGM89TY5/view?usp=drivesdk",
   genre: "Romance",
   genres: ["Romance", "Drama", "Supernatural", "Slice of Life"],
@@ -703,14 +839,58 @@ function renderGenreFilters(){
  const allGenres=[...new Set(manga.flatMap(m=>mangaGenres(m)))].sort((a,b)=>a.localeCompare(b));
  filters.innerHTML=["All",...allGenres].map(g=>`<button class="filter ${activeGenre===g?"active":""}" data-genre="${escapeHTML(g)}">${escapeHTML(g)}</button>`).join("");
 }
+
 function render(){
  const q=search.value.trim().toLowerCase();
- const items=manga.map((m,i)=>({...m,index:i})).filter(m=>(activeGenre==="All"||mangaGenres(m).includes(activeGenre))&&(`${m.title} ${mangaGenres(m).join(" ")} ${m.desc||""}`).toLowerCase().includes(q));
+
+ const items=manga.map((m,i)=>({...m,index:i})).filter(m=>
+  (activeGenre==="All"||mangaGenres(m).includes(activeGenre))&&
+  (`${m.title} ${mangaGenres(m).join(" ")} ${m.desc||""}`).toLowerCase().includes(q)
+ );
+
  grid.innerHTML=items.map(m=>{
   const cover=m.cover&&String(m.cover).trim();
   const genres=mangaGenres(m);
-  return `<article class="card" data-index="${m.index}" tabindex="0"><div class="cover ${m.index===0?"cover-full":""}">${cover?`<img src="${escapeHTML(driveImageUrl(cover))}" alt="${escapeHTML(m.title)} cover" loading="lazy" onerror="this.outerHTML='<div class=&quot;cover-placeholder&quot;><span class=&quot;cover-icon&quot;>▧</span><b>${escapeHTML(m.title)}<\/b><small>Add cover image URL in manga data</small></div>'">`:`<div class="cover-placeholder"><span class="cover-icon">▧</span><b>${escapeHTML(m.title)}</b><small>Add cover image URL in manga data</small></div>`}</div><div class="info"><h3>${escapeHTML(m.title)}</h3><div class="meta"><span class="genre-tags">${genres.map(g=>`<span class="tag">${escapeHTML(g)}</span>`).join("")||'<span class="tag">Genre not set</span>'}</span><span>${escapeHTML(m.status||"")}</span></div></div></article>`;
+
+  return `
+  <article class="card" data-index="${m.index}" tabindex="0">
+
+   <div class="cover ${m.index===0?"cover-full":""}">
+
+    ${cover?
+     `<img src="${escapeHTML(driveImageUrl(cover))}"
+      alt="${escapeHTML(m.title)} cover"
+      loading="lazy"
+      onerror="this.outerHTML='<div class=&quot;cover-placeholder&quot;><span class=&quot;cover-icon&quot;>▧</span><b>${escapeHTML(m.title)}<\/b><small>Add cover image URL in manga data</small></div>'">`
+     :
+     `<div class="cover-placeholder">
+       <span class="cover-icon">▧</span>
+       <b>${escapeHTML(m.title)}</b>
+       <small>Add cover image URL in manga data</small>
+      </div>`
+    }
+
+    <!-- Bangla title and genres on long press -->
+    <div class="cover-peek">
+      <strong>${escapeHTML(m.banglaTitle||m.title)}</strong>
+
+      <div class="genre-tags">
+       ${genres.map(g=>
+        `<span class="tag">${escapeHTML(g)}</span>`
+       ).join("")||'<span class="tag">Genre not set</span>'}
+      </div>
+    </div>
+
+   </div>
+
+   <!-- English title below cover -->
+   <div class="info">
+    <h3>${escapeHTML(m.title)}</h3>
+   </div>
+
+  </article>`;
  }).join("");
+
  document.getElementById("count").textContent=`${items.length} titles`;
  document.getElementById("empty").style.display=items.length?"none":"block";
 }
@@ -721,9 +901,80 @@ function openManga(index){
  document.getElementById("chapterList").innerHTML=(m.chapters||[]).map((ch,i)=>`<a class="chapter" href="#" data-manga-index="${index}" data-chapter-index="${i}"><span>${escapeHTML(ch.title||ch)}</span><span>Read →</span></a>`).join("");
  document.getElementById("modal").classList.add("show");
 }
-grid.addEventListener("click",e=>{const card=e.target.closest(".card");if(card)openManga(Number(card.dataset.index));});
-grid.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("card"))openManga(Number(e.target.dataset.index));});
-function escapeHTML(value){
+
+let cardHoldTimer = null;
+let heldCard = null;
+let longPressJustHappened = false;
+let holdStartX = 0;
+let holdStartY = 0;
+
+grid.addEventListener("pointerdown", e => {
+  const card = e.target.closest(".card");
+  if (!card) return;
+
+  clearTimeout(cardHoldTimer);
+
+  heldCard = card;
+  holdStartX = e.clientX;
+  holdStartY = e.clientY;
+
+  cardHoldTimer = setTimeout(() => {
+    if (!heldCard) return;
+
+    heldCard.classList.add("show-cover-info");
+    longPressJustHappened = true;
+  }, 450);
+});
+
+grid.addEventListener("pointermove", e => {
+  if (!heldCard) return;
+
+  const distance = Math.hypot(
+    e.clientX - holdStartX,
+    e.clientY - holdStartY
+  );
+
+  if (distance > 12) {
+    clearTimeout(cardHoldTimer);
+  }
+});
+
+function endCardHold() {
+  clearTimeout(cardHoldTimer);
+
+  if (heldCard) {
+    heldCard.classList.remove("show-cover-info");
+  }
+
+  heldCard = null;
+}
+
+grid.addEventListener("pointerup", endCardHold);
+grid.addEventListener("pointercancel", endCardHold);
+grid.addEventListener("pointerleave", endCardHold);
+
+grid.addEventListener("click", e => {
+  const card = e.target.closest(".card");
+  if (!card) return;
+
+  if (longPressJustHappened) {
+    longPressJustHappened = false;
+    e.preventDefault();
+    return;
+  }
+
+  openManga(Number(card.dataset.index));
+});
+
+grid.addEventListener("keydown", e => {
+  if (
+    (e.key === "Enter" || e.key === " ") &&
+    e.target.classList.contains("card")
+  ) {
+    e.preventDefault();
+    openManga(Number(e.target.dataset.index));
+  }
+});
  return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
 function driveImageUrl(value){
