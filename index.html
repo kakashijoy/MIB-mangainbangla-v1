@@ -974,9 +974,10 @@ grid.addEventListener("keydown", e => {
     openManga(Number(e.target.dataset.index));
   }
 });
- return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-}
-function driveImageUrl(value){
+ function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+   }
+ function driveImageUrl(value){
  const url=String(value||"").trim();
  if(!url)return "";
  const match=url.match(/(?:\/file\/d\/|[?&]id=)([a-zA-Z0-9_-]+)/);
