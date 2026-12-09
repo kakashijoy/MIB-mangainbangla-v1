@@ -1009,12 +1009,15 @@ let holdStartX = 0;
 let holdStartY = 0;
 let overlayWasShown = false;
 let ignoreNextCardClick = false;
+let ignoreClickTimer = null;
 
 grid.addEventListener("pointerdown", e => {
   const card = e.target.closest(".card");
   if (!card) return;
 
   clearTimeout(cardHoldTimer);
+  clearTimeout(ignoreClickTimer);
+  ignoreNextCardClick = false;
 
   heldCard = card;
   holdStartX = e.clientX;
@@ -1025,7 +1028,6 @@ grid.addEventListener("pointerdown", e => {
     card.setPointerCapture(e.pointerId);
   } catch (_) {}
 
-  // Reveal after holding briefly.
   cardHoldTimer = setTimeout(() => {
     if (!heldCard) return;
 
@@ -1042,7 +1044,6 @@ grid.addEventListener("pointermove", e => {
     e.clientY - holdStartY
   );
 
-  // A small drag reveals the information.
   if (distance > 7) {
     clearTimeout(cardHoldTimer);
 
@@ -1056,15 +1057,24 @@ grid.addEventListener("pointermove", e => {
 function endCardHold(e) {
   clearTimeout(cardHoldTimer);
 
+  const wasRevealed = overlayWasShown;
   const cancelled = e && e.type === "pointercancel";
 
   if (heldCard) {
-    ignoreNextCardClick = !cancelled && overlayWasShown;
     heldCard.classList.remove("show-cover-info");
   }
 
   heldCard = null;
   overlayWasShown = false;
+
+  if (wasRevealed && !cancelled) {
+    ignoreNextCardClick = true;
+
+    clearTimeout(ignoreClickTimer);
+    ignoreClickTimer = setTimeout(() => {
+      ignoreNextCardClick = false;
+    }, 500);
+  }
 }
 
 grid.addEventListener("pointerup", endCardHold);
@@ -1076,13 +1086,13 @@ grid.addEventListener("click", e => {
 
   if (ignoreNextCardClick) {
     ignoreNextCardClick = false;
+    clearTimeout(ignoreClickTimer);
     e.preventDefault();
     return;
   }
 
   openManga(Number(card.dataset.index));
 });
-   
  function escapeHTML(value){
  return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
