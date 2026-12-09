@@ -609,6 +609,22 @@ body > footer {
   box-shadow: none !important;
   padding: 0 !important;
 }
+   
+/* MIB — Transparent glass title area */
+#mangaGrid .info {
+  background: rgba(255, 255, 255, 0.025) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.10);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+  box-shadow: none !important;
+}
+
+#mangaGrid .info h3 {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
   </style>
  </head>
  <body>
@@ -963,16 +979,109 @@ function openManga(index){
  document.getElementById("chapterList").innerHTML=(m.chapters||[]).map((ch,i)=>`<a class="chapter" href="#" data-manga-index="${index}" data-chapter-index="${i}"><span>${escapeHTML(ch.title||ch)}</span><span>Read →</span></a>`).join("");
  document.getElementById("modal").classList.add("show");
 }
-/* MIB — PRESS & DRAG COVER REVEAL */
 
+/* =================================
+   MIB — PRESS & DRAG COVER REVEAL
+================================= */
+
+let cardHoldTimer = null;
 let heldCard = null;
+
 let holdStartX = 0;
 let holdStartY = 0;
-let cardHoldTimer = null;
-let overlayWasShown = false;
-let dragCancelled = false;
-let ignoreNextCardClick = false;
 
+let overlayWasShown = false;
+let ignoreNextCardClick = false;
+let dragCancelled = false;
+
+grid.addEventListener("pointerdown", e => {
+  const cover = e.target.closest(".cover");
+  if (!cover) return;
+
+  const card = cover.closest(".card");
+  if (!card) return;
+
+  clearTimeout(cardHoldTimer);
+
+  heldCard = card;
+  holdStartX = e.clientX;
+  holdStartY = e.clientY;
+
+  overlayWasShown = false;
+  dragCancelled = false;
+  ignoreNextCardClick = false;
+
+  // Reveal when the user holds the cover.
+  cardHoldTimer = setTimeout(() => {
+    if (!heldCard || dragCancelled) return;
+
+    heldCard.classList.add("show-cover-info");
+    overlayWasShown = true;
+  }, 350);
+});
+
+grid.addEventListener("pointermove", e => {
+  if (!heldCard || dragCancelled) return;
+
+  const dx = e.clientX - holdStartX;
+  const dy = e.clientY - holdStartY;
+
+  // A small downward drag reveals the information.
+  if (dy > 5 && Math.abs(dx) < 35 && dy < 55) {
+    clearTimeout(cardHoldTimer);
+
+    heldCard.classList.add("show-cover-info");
+    overlayWasShown = true;
+  }
+
+  // Larger movement allows normal page scrolling.
+  if (Math.abs(dx) > 40 || dy > 55 || dy < -20) {
+    clearTimeout(cardHoldTimer);
+    dragCancelled = true;
+
+    heldCard.classList.remove("show-cover-info");
+  }
+});
+
+function endCardHold() {
+  clearTimeout(cardHoldTimer);
+
+  if (heldCard) {
+    if (overlayWasShown) {
+      ignoreNextCardClick = true;
+    }
+
+    heldCard.classList.remove("show-cover-info");
+  }
+
+  heldCard = null;
+}
+
+grid.addEventListener("pointerup", endCardHold);
+grid.addEventListener("pointercancel", endCardHold);
+
+grid.addEventListener("click", e => {
+  const card = e.target.closest(".card");
+  if (!card) return;
+
+  if (ignoreNextCardClick) {
+    ignoreNextCardClick = false;
+    e.preventDefault();
+    return;
+  }
+
+  openManga(Number(card.dataset.index));
+});
+
+grid.addEventListener("keydown", e => {
+  if (
+    (e.key === "Enter" || e.key === " ") &&
+    e.target.classList.contains("card")
+  ) {
+    e.preventDefault();
+    openManga(Number(e.target.dataset.index));
+  }
+});
 grid.addEventListener("pointerdown", e => {
   const card = e.target.closest(".card");
   if (!card) return;
