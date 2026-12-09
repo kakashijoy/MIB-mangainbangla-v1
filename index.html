@@ -1001,108 +1001,15 @@ function openManga(index){
  document.getElementById("modal").classList.add("show");
 }
 
-/* =================================
-   MIB — PRESS & DRAG COVER REVEAL
-================================= */
+/* MIB — PRESS & DRAG COVER REVEAL */
 
 let cardHoldTimer = null;
 let heldCard = null;
-
 let holdStartX = 0;
 let holdStartY = 0;
-
 let overlayWasShown = false;
 let ignoreNextCardClick = false;
-let dragCancelled = false;
 
-grid.addEventListener("pointerdown", e => {
-  const cover = e.target.closest(".cover");
-  if (!cover) return;
-
-  const card = cover.closest(".card");
-  if (!card) return;
-
-  clearTimeout(cardHoldTimer);
-
-  heldCard = card;
-  holdStartX = e.clientX;
-  holdStartY = e.clientY;
-
-  overlayWasShown = false;
-  dragCancelled = false;
-  ignoreNextCardClick = false;
-
-  // Reveal when the user holds the cover.
-  cardHoldTimer = setTimeout(() => {
-    if (!heldCard || dragCancelled) return;
-
-    heldCard.classList.add("show-cover-info");
-    overlayWasShown = true;
-  }, 350);
-});
-
-grid.addEventListener("pointermove", e => {
-  if (!heldCard || dragCancelled) return;
-
-  const dx = e.clientX - holdStartX;
-  const dy = e.clientY - holdStartY;
-
-  // A small downward drag reveals the information.
-  if (dy > 5 && Math.abs(dx) < 35 && dy < 55) {
-    clearTimeout(cardHoldTimer);
-
-    heldCard.classList.add("show-cover-info");
-    overlayWasShown = true;
-  }
-
-  // Larger movement allows normal page scrolling.
-  if (Math.abs(dx) > 40 || dy > 55 || dy < -20) {
-    clearTimeout(cardHoldTimer);
-    dragCancelled = true;
-
-    heldCard.classList.remove("show-cover-info");
-  }
-});
-
-function endCardHold() {
-  clearTimeout(cardHoldTimer);
-
-  if (heldCard) {
-    if (overlayWasShown) {
-      ignoreNextCardClick = true;
-    }
-
-    heldCard.classList.remove("show-cover-info");
-  }
-
-  heldCard = null;
-}
-
-grid.addEventListener("pointerup", endCardHold);
-grid.addEventListener("pointercancel", endCardHold);
-
-grid.addEventListener("click", e => {
-  const card = e.target.closest(".card");
-  if (!card) return;
-
-  if (ignoreNextCardClick) {
-    ignoreNextCardClick = false;
-    e.preventDefault();
-    return;
-  }
-
-  openManga(Number(card.dataset.index));
-});
-
-grid.addEventListener("keydown", e => {
-  if (
-    (e.key === "Enter" || e.key === " ") &&
-    e.target.classList.contains("card")
-  ) {
-    e.preventDefault();
-    openManga(Number(e.target.dataset.index));
-  }
-});
 grid.addEventListener("pointerdown", e => {
   const card = e.target.closest(".card");
   if (!card) return;
@@ -1113,11 +1020,14 @@ grid.addEventListener("pointerdown", e => {
   holdStartX = e.clientX;
   holdStartY = e.clientY;
   overlayWasShown = false;
-  dragCancelled = false;
 
-  // Holding still also reveals the information.
+  try {
+    card.setPointerCapture(e.pointerId);
+  } catch (_) {}
+
+  // Reveal after holding briefly.
   cardHoldTimer = setTimeout(() => {
-    if (!heldCard || dragCancelled) return;
+    if (!heldCard) return;
 
     heldCard.classList.add("show-cover-info");
     overlayWasShown = true;
@@ -1132,37 +1042,29 @@ grid.addEventListener("pointermove", e => {
     e.clientY - holdStartY
   );
 
-  // A tiny drag reveals the Bangla title and genres.
-  if (distance > 6 && distance <= 55 && !dragCancelled) {
+  // A small drag reveals the information.
+  if (distance > 7) {
     clearTimeout(cardHoldTimer);
-    heldCard.classList.add("show-cover-info");
-    overlayWasShown = true;
-  }
 
-  // A bigger movement is treated as normal scrolling.
-  if (distance > 55) {
-    clearTimeout(cardHoldTimer);
-    dragCancelled = true;
-    heldCard.classList.remove("show-cover-info");
+    if (distance <= 60) {
+      heldCard.classList.add("show-cover-info");
+      overlayWasShown = true;
+    }
   }
 });
 
-function endCardHold() {
+function endCardHold(e) {
   clearTimeout(cardHoldTimer);
 
+  const cancelled = e && e.type === "pointercancel";
+
   if (heldCard) {
-    if (overlayWasShown) {
-      ignoreNextCardClick = true;
-
-      setTimeout(() => {
-        ignoreNextCardClick = false;
-      }, 500);
-    }
-
+    ignoreNextCardClick = !cancelled && overlayWasShown;
     heldCard.classList.remove("show-cover-info");
   }
 
   heldCard = null;
+  overlayWasShown = false;
 }
 
 grid.addEventListener("pointerup", endCardHold);
@@ -1180,15 +1082,7 @@ grid.addEventListener("click", e => {
 
   openManga(Number(card.dataset.index));
 });
-grid.addEventListener("keydown", e => {
-  if (
-    (e.key === "Enter" || e.key === " ") &&
-    e.target.classList.contains("card")
-  ) {
-    e.preventDefault();
-    openManga(Number(e.target.dataset.index));
-  }
-});
+   
  function escapeHTML(value){
  return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
