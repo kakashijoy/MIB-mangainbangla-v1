@@ -625,6 +625,27 @@ body > footer {
   box-shadow: none !important;
   padding: 0 !important;
 }
+
+/* Disable browser image actions in the reader */
+.reader img,
+.reader canvas {
+  -webkit-touch-callout: none !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-user-drag: none !important;
+  user-drag: none !important;
+}
+
+/* Prevent image dragging */
+.reader img {
+  pointer-events: none;
+}
+document.addEventListener("contextmenu", function(e) {
+  if (e.target.closest(".reader")) {
+    e.preventDefault();
+  }
+});
+</script>
   </style>
  </head>
  <body>
